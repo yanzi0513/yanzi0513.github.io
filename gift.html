@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一份神秘礼物 💜</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑",sans-serif;
+        }
+        body{
+            min-height: 100vh;
+            background: #f5f0ff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 暖心弹幕 */
+        .barrage{
+            position: fixed;
+            color: #805ad5;
+            font-size: 16px;
+            background: rgba(255,255,255,0.8);
+            padding: 6px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+            opacity: 0.85;
+            z-index: 1;
+            animation: barrageMove 12s linear forwards;
+        }
+        @keyframes barrageMove{
+            0%{right: -300px;opacity: 0;}
+            10%{opacity: 0.85;}
+            90%{opacity: 0.85;}
+            100%{left: -300px;opacity: 0;}
+        }
+
+        /* 确认弹窗（强制生效） */
+        #giftModal{
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(0,0,0,0.5) !important;
+            display: flex !important;
+            z-index: 9999 !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        .gift-box{
+            background: #fff;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            width: 80%;
+            max-width: 350px;
+        }
+        .gift-icon{
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        .gift-title{
+            font-size: 22px;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .gift-desc{
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+        .gift-btn{
+            padding: 10px 30px;
+            background: #a878e8;
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .gift-btn:hover{
+            background: #805ad5;
+        }
+
+        .back-btn{
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 8px 15px;
+            background: #a878e8;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='index.html'">← 返回主页</button>
+
+    <!-- 确认弹窗（强制生效） -->
+    <div id="giftModal">
+        <div class="gift-box">
+            <div class="gift-icon">🎁</div>
+            <div class="gift-title">神秘的礼物</div>
+            <div class="gift-desc">您有一份神秘礼物，确定要打开吗？</div>
+            <button class="gift-btn" onclick="startGift()">确定</button>
+        </div>
+    </div>
+
+    <script>
+        // 99句暖心语句
+        const barrages = [
+            "愿你所有烦恼都消失",
+            "穿舒服的衣服",
+            "付出有好结果",
+            "压力大的话，出去散散步吧",
+            "别多想啦，开心最重要",
+            "你值得被世界温柔以待",
+            "梦想成真呀",
+            "难过就抱抱自己",
+            "要按时吃饭哦",
+            "整理桌面，心情会变好",
+            "天冷了，记得多穿衣服",
+            "早点休息，别熬夜",
+            "照顾好自己才最重要",
+            "加油，你一定能做好的！",
+            "我一直站在你这边",
+            "愿你笑容常在，平安喜乐",
+            "你已经很棒啦，别苛责自己",
+            "好好爱自己",
+            "保持微笑吖",
+            "多吃水果",
+            "平凡也自在",
+            "路过风景能心动",
+            "今天也要元气满满",
+            "你超厉害的，我相信你",
+            "不顺心的话就找我叭",
+            "愿你被世界温柔以待",
+            "明天是新的开始",
+            "别淋雨，记得带伞",
+            "热爱生活不减少",
+            "难过的时候就好好休息",
+            "你值得被爱",
+            "愿你每一天都开开心心",
+            "慢慢来，你会越来越好的",
+            "别熬夜，对自己好一点",
+            "手机及时充电，也记得给自己充电",
+            "累了就歇一歇，没关系的",
+            "你已经很努力了，别自责",
+            "愿你所有努力都有回报",
+            "多喝热水，照顾好自己",
+            "愿你眼里的星星永远闪亮",
+            "不开心就跟我说，我一直在",
+            "你超棒的，别否定自己",
+            "愿你平安顺遂，万事胜意",
+            "记得给自己留一点小浪漫",
+            "你值得所有美好",
+            "愿你被生活温柔以待",
+            "你不是一个人，我一直在",
+            "愿你前路坦荡，未来可期",
+            "别焦虑，一切都会好起来的",
+            "愿你被世界温柔拥抱",
+            "你超棒的，我一直都知道",
+            "愿你三餐四季，温暖有趣",
+            "记得好好吃饭，好好睡觉",
+            "愿你所有期待都能实现",
+            "你值得被偏爱，被例外",
+            "愿你被生活温柔以待",
+            "愿你永远眼里有光，心中有爱",
+            "你已经很厉害了，别给自己太大压力",
+            "愿你平安喜乐，万事顺遂",
+            "记得对自己好一点",
+            "愿你所有温柔都不被辜负",
+            "你超棒的，别怀疑自己",
+            "愿你前路漫漫，亦有灿灿星光",
+            "愿你被世界温柔以待，不止今天",
+            "愿你平安健康，无忧无虑",
+            "愿你所有美好都如约而至",
+            "愿你永远保持热爱，奔赴山海",
+            "愿你被温柔以待，也被坚定选择",
+            "愿你平安顺遂，喜乐无忧",
+            "愿你眼里的光永不熄灭",
+            "愿你所有努力都不被辜负",
+            "愿你永远被温柔对待",
+            "愿你前路有光，未来可期",
+            "愿你被世界温柔以待，也被自己温柔以待",
+            "愿你平安喜乐，岁岁无忧",
+            "愿你所有美好都如期而至",
+            "愿你永远保持初心，不负热爱",
+            "愿你被生活温柔以待，也被自己温柔以待",
+            "愿你前路坦荡，万事顺意",
+            "愿你永远眼里有光，心中有爱",
+            "愿你所有努力都有回响",
+            "愿你平安顺遂，喜乐常伴",
+            "愿你被世界温柔以待，也被坚定选择",
+            "愿你所有美好都如约而至",
+            "愿你永远保持热爱，奔赴山海",
+            "愿你被温柔以待，也被自己温柔以待",
+            "愿你平安喜乐，岁岁无忧",
+            "愿你所有期待都不被辜负",
+            "愿你前路有光，未来可期",
+            "愿你被世界温柔以待，也被自己温柔以待",
+            "愿你平安顺遂，万事胜意",
+            "愿你眼里的星星永远闪亮",
+            "愿你所有努力都有回报",
+            "愿你永远保持初心，不负热爱"
+        ];
+
+        function createBarrage(){
+            let b = document.createElement('div');
+            b.className = 'barrage';
+            // 随机选一条
+            b.innerText = barrages[Math.floor(Math.random()*barrages.length)];
+            // 随机高度
+            b.style.top = Math.random()*80 + 10 + '%';
+            // 随机动画速度
+            b.style.animationDuration = (Math.random()*6 + 8) + 's';
+            document.body.appendChild(b);
+            setTimeout(()=>b.remove(),15000);
+        }
+
+        // 点击确定后开始生成弹幕
+        function startGift(){
+            // 隐藏弹窗
+            document.getElementById('giftModal').style.display = 'none';
+            // 每隔1秒生成一条弹幕
+            setInterval(createBarrage, 1000);
+        }
+    </script>
+</body>
+</html>

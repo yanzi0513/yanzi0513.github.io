@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小燕燕 💜</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑",sans-serif;
+        }
+        body{
+            min-height: 100vh;
+            background: #fffaf0;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 60px;
+        }
+
+        /* 花瓣飘落 */
+        .petal{
+            position: fixed;
+            top: -10px;
+            color: #e6c340;
+            font-size: 18px;
+            opacity: 0.7;
+            z-index: 1;
+            animation: petalFall linear infinite;
+        }
+        @keyframes petalFall{
+            0%{ transform: translateY(0) rotate(0deg); opacity: 0.8; }
+            100%{ transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* 漂浮爱心 */
+        .heart{
+            position: fixed;
+            color: #9369d8;
+            font-size: 20px;
+            opacity: 0.8;
+            animation: float 8s linear infinite;
+            z-index: 1;
+        }
+        @keyframes float{
+            0%{transform: translateY(100vh) rotate(0deg);opacity: 0;}
+            10%{opacity: 1;}
+            90%{opacity: 1;}
+            100%{transform: translateY(-10vh) rotate(360deg);opacity: 0;}
+        }
+
+        /* 满屏彩色祝福语 */
+        .wish-item{
+            position: fixed;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 16px;
+            white-space: nowrap;
+            z-index: 99;
+            opacity: 0;
+            animation: wishFloat linear forwards;
+        }
+        @keyframes wishFloat{
+            0%{ opacity: 0; transform: scale(0.5); }
+            10%{ opacity: 1; transform: scale(1); }
+            90%{ opacity: 1; transform: scale(1); }
+            100%{ opacity: 0; transform: scale(0.5); }
+        }
+
+        .box{
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding-top: 50px;
+        }
+        .title{
+            font-size: 26px;
+            color: #9369d8;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .desc{
+            font-size: 16px;
+            color: #8065a8;
+            margin-bottom: 40px;
+            line-height: 2;
+        }
+        .btn-group{
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+        }
+        .btn{
+            width: 230px;
+            padding: 13px 0;
+            background: #9369d8;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px #e6d97a;
+        }
+        .btn:hover{
+            background: #7c54bc;
+            transform: scale(1.05);
+        }
+
+        /* 弹窗 */
+        .modal{
+            position: fixed;
+            top: 0;left: 0;
+            width: 100%;height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 99;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content{
+            width: 85%;
+            max-width: 400px;
+            background: #fffbee;
+            padding: 30px 20px;
+            border-radius: 20px;
+            text-align: center;
+            line-height: 2.2;
+            color: #7c54bc;
+            font-size: 15px;
+        }
+        .close{
+            margin-top: 20px;
+            padding: 8px 20px;
+            background: #9369d8;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* 神秘礼物弹窗 */
+        .gift-modal{
+            position: fixed;
+            top: 0;left: 0;
+            width: 100%;height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .gift-box{
+            background: #fffbee;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            width: 80%;
+            max-width: 350px;
+        }
+        .gift-icon{
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            font-size: 60px;
+        }
+        .gift-title{
+            font-size: 22px;
+            color: #9369d8;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .gift-desc{
+            font-size: 16px;
+            color: #7c54bc;
+            margin-bottom: 25px;
+        }
+        .gift-btn{
+            padding: 10px 30px;
+            background: #9369d8;
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* 点击炸开爱心 */
+        .burst-heart{
+            position: absolute;
+            color: #9369d8;
+            font-size: 16px;
+            pointer-events: none;
+            animation: burst 1s ease-out forwards;
+        }
+        @keyframes burst{
+            0%{transform: scale(1);opacity: 1;}
+            100%{transform: scale(2) translateY(-50px);opacity: 0;}
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="title">致亲爱的劳斯 💜</div>
+                <div class="btn-group">
+            <button class="btn" onclick="showModal(1)">💜 </button>
+            <button class="btn" onclick="showModal(2)">💜 </button>
+            <button class="btn" onclick="showModal(3)">💜 </button>
+            <button class="btn" onclick="openGift()">💜 </button>
+            <button class="btn" onclick="window.location.href='game.html'">💜 </button>
+        </div>
+    </div>
+
+    <!-- 普通弹窗 -->
+    <div class="modal" id="modal1">
+    <div class="modal-content" style="animation: popIn 0.4s ease; padding: 20px 15px;">
+        <!-- 2×2 四宫格图片容器 -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;">
+            <img src="1.jpg" alt="照片1" style="width: 100%; border-radius: 10px; opacity: 0; transform: scale(0.8); animation: popImg 0.4s ease forwards; animation-delay: 0.1s;">
+            <img src="2.jpg" alt="照片2" style="width: 100%; border-radius: 10px; opacity: 0; transform: scale(0.8); animation: popImg 0.4s ease forwards; animation-delay: 0.2s;">
+            <img src="3.jpg" alt="照片3" style="width: 100%; border-radius: 10px; opacity: 0; transform: scale(0.8); animation: popImg 0.4s ease forwards; animation-delay: 0.3s;">
+            <img src="4.jpg" alt="照片4" style="width: 100%; border-radius: 10px; opacity: 0; transform: scale(0.8); animation: popImg 0.4s ease forwards; animation-delay: 0.4s;">
+        </div>
+                <button class="close" onclick="closeModal(1)">关闭</button>
+    </div>
+</div>
+
+<style>
+/* 弹窗整体弹出动画 */
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+/* 单张图片逐个弹出动画 */
+@keyframes popImg {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+</style>
+
+    <div class="modal" id="modal2">
+        <div class="modal-content">
+            不要你离开～<br>
+            距离隔不开~<br>
+            思念变成海~<br>
+            在窗外进不来~<br>
+            <button class="close" onclick="closeModal(2)">关闭</button>
+        </div>
+    </div>
+    <div class="modal" id="modal3">
+        <div class="modal-content">
+          恭喜劳斯开启新的旅程✨<br>
+            愿每天都开开心心、没烦恼<br>
+            事事顺意、一直可可爱爱
+            <br>
+
+            <button class="close" onclick="closeModal(3)">关闭</button>
+        </div>
+    </div>
+
+    <!-- 神秘礼物弹窗 -->
+    <div class="gift-modal" id="giftModal">
+        <div class="gift-box">
+            <div class="gift-icon">🧸</div>
+            <div class="gift-title">神秘的礼物</div>
+            <div class="gift-desc">您有一份神秘礼物，确定要打开吗？</div>
+            <button class="gift-btn" onclick="startGift()">确定</button>
+        </div>
+    </div>
+
+    <script>
+        // 花瓣飘落
+        function createPetal(){
+            let p = document.createElement('div');
+            p.className = 'petal';
+            p.innerHTML = '❀';
+            p.style.left = Math.random()*100 + '%';
+            p.style.animationDuration = (Math.random()*4 + 4) + 's';
+            document.body.appendChild(p);
+            setTimeout(()=>p.remove(),8000);
+        }
+        setInterval(createPetal,400);
+
+        // 全屏爱心
+        function createHeart(){
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '❤';
+            heart.style.left = Math.random()*100 + '%';
+            heart.style.animationDuration = (Math.random()*5 + 5) + 's';
+            document.body.appendChild(heart);
+            setTimeout(()=>heart.remove(),8000);
+        }
+        setInterval(createHeart,300);
+
+        // 满屏祝福语
+        const wishes = [
+            "愿你所有烦恼都消失","穿舒服的衣服","付出有好结果",
+            "压力大的话，出去散散步吧","别多想啦，开心最重要",
+            "你值得被世界温柔以待","梦想成真呀","难过就抱抱自己",
+            "要按时吃饭哦","整理桌面，心情会变好","天冷了，记得多穿衣服",
+            "早点休息，别熬夜","照顾好自己才最重要","加油，你一定能做好的！",
+            "我一直站在你这边","愿你笑容常在，平安喜乐","你已经很棒啦，别苛责自己",
+            "好好爱自己","保持微笑吖","多吃水果","平凡也自在","路过风景能心动"
+        ];
+        const colors = ["#fff7cc","#fff3cd","#f8f0ff","#f3e8ff","#fff0b3","#f9f5ff","#fff9e6","#f8f0ff"];
+
+        let wishInterval;
+
+        function createWish(){
+            let w = document.createElement('div');
+            w.className = 'wish-item';
+            w.innerText = wishes[Math.floor(Math.random()*wishes.length)];
+            w.style.background = colors[Math.floor(Math.random()*colors.length)];
+            w.style.color = "#7c54bc";
+            w.style.left = Math.random()*85 + '%';
+            w.style.top = Math.random()*85 + '%';
+            w.style.animationDuration = (Math.random()*3 + 3) + 's';
+            document.body.appendChild(w);
+            setTimeout(()=>w.remove(),6000);
+        }
+
+        // 打开礼物
+        function openGift(){
+            document.getElementById('giftModal').style.display = 'flex';
+        }
+        function closeGiftModal(){
+            document.getElementById('giftModal').style.display = 'none';
+        }
+
+        // 触发祝福 → 30秒后自动停止
+        function startGift(){
+            closeGiftModal();
+
+            // 立即刷一波祝福
+            for(let i=0;i<15;i++) setTimeout(createWish, i*100);
+            // 持续生成
+            wishInterval = setInterval(createWish, 800);
+
+            // 30秒后自动停止所有祝福语
+            setTimeout(()=>{
+                clearInterval(wishInterval);
+                // 清除所有还在的祝福
+                document.querySelectorAll('.wish-item').forEach(el=>el.remove());
+            }, 30000);
+        }
+
+        // 普通弹窗
+        function showModal(num){
+            document.getElementById('modal'+num).style.display = 'flex';
+        }
+        function closeModal(num){
+            document.getElementById('modal'+num).style.display = 'none';
+        }
+
+        // 点击炸爱心
+        document.body.addEventListener('click',function(e){
+            for(let i=0;i<8;i++){
+                let h = document.createElement('div');
+                h.className = 'burst-heart';
+                h.innerHTML = '❤';
+                h.style.left = e.clientX + 'px';
+                h.style.top = e.clientY + 'px';
+                h.style.transform = `rotate(${Math.random()*360}deg)`;
+                document.body.appendChild(h);
+                setTimeout(()=>h.remove(),1000);
+            }
+        });
+    </script>
+</body>
+</html>

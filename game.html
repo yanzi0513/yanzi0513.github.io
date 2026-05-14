@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>win7同款扫雷小游戏 💜</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑",sans-serif;
+        }
+        body{
+            min-height: 100vh;
+            background: #f5f0ff;
+            text-align: center;
+            padding-top: 60px;
+        }
+        .title{
+            font-size: 24px;
+            color: #805ad5;
+            margin-bottom: 30px;
+        }
+        .back-btn{
+            margin-bottom: 30px;
+            padding: 10px 25px;
+            background: #a878e8;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .game-wrap{
+            width: fit-content;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 0 15px #d6c4f2;
+        }
+        #mineBox{
+            display: grid;
+            grid-template-columns: repeat(9, 30px);
+            gap: 2px;
+            background: #cbb8f0;
+            padding: 4px;
+            border-radius: 8px;
+        }
+        .cell{
+            width: 30px;
+            height: 30px;
+            background: #e2d5f8;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .cell.open{
+            background: #f5f0ff;
+        }
+
+        /* 自定义弹窗 */
+        .pop-mask{
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+        .pop-box{
+            background: #fff;
+            padding: 35px 25px;
+            border-radius: 20px;
+            width: 80%;
+            max-width: 320px;
+            color: #805ad5;
+            font-size: 16px;
+            line-height: 2;
+        }
+        .pop-btn{
+            margin-top: 20px;
+            padding: 8px 22px;
+            background: #a878e8;
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">win7同款扫雷小游戏 💜</div>
+    <button class="back-btn" onclick="window.location.href='index.html'">← 返回主页</button>
+    <div class="game-wrap">
+        <div id="mineBox"></div>
+    </div>
+
+    <!-- 自定义弹窗 -->
+    <div class="pop-mask" id="popMask">
+        <div class="pop-box">
+            <div id="popText"></div>
+            <button class="pop-btn" onclick="closePop()">再来一局</button>
+        </div>
+    </div>
+
+    <script>
+        const row = 9, col = 9, mineNum = 10;
+        let mineMap = [], openMap = [], flagMap = [];
+        const mineBox = document.getElementById('mineBox');
+        const popMask = document.getElementById('popMask');
+        const popText = document.getElementById('popText');
+
+        function initGame(){
+            mineBox.innerHTML = '';
+            mineMap = Array(row).fill().map(()=>Array(col).fill(0));
+            openMap = Array(row).fill().map(()=>Array(col).fill(false));
+            flagMap = Array(row).fill().map(()=>Array(col).fill(false));
+
+            let count = 0;
+            while(count < mineNum){
+                let r = Math.floor(Math.random()*row);
+                let c = Math.floor(Math.random()*col);
+                if(mineMap[r][c] !== -1){
+                    mineMap[r][c] = -1;
+                    count++;
+                }
+            }
+
+            for(let i=0;i<row;i++){
+                for(let j=0;j<col;j++){
+                    if(mineMap[i][j] === -1) continue;
+                    mineMap[i][j] = getMineCount(i,j);
+                }
+            }
+
+            for(let i=0;i<row;i++){
+                for(let j=0;j<col;j++){
+                    let cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.r = i;
+                    cell.dataset.c = j;
+                    cell.addEventListener('click',()=>openCell(i,j));
+                    cell.addEventListener('contextmenu',e=>{
+                        e.preventDefault();
+                        setFlag(i,j);
+                    });
+                    mineBox.appendChild(cell);
+                }
+            }
+        }
+
+        function getMineCount(r,c){
+            let cnt = 0;
+            for(let i=-1;i<=1;i++){
+                for(let j=-1;j<=1;j++){
+                    if(i===0&&j===0) continue;
+                    let nr = r+i, nc = c+j;
+                    if(nr>=0&&nr<row&&nc>=0&&nc<col){
+                        if(mineMap[nr][nc]===-1) cnt++;
+                    }
+                }
+            }
+            return cnt;
+        }
+
+        // 显示自定义弹窗
+        function showPop(msg){
+            popText.innerHTML = msg;
+            popMask.style.display = 'flex';
+        }
+        // 关闭弹窗并重新开局
+        function closePop(){
+            popMask.style.display = 'none';
+            initGame();
+        }
+
+        function openCell(r,c){
+            if(openMap[r][c] || flagMap[r][c]) return;
+            openMap[r][c] = true;
+            let idx = r*col + c;
+            let cell = mineBox.children[idx];
+            cell.classList.add('open');
+
+            if(mineMap[r][c]===-1){
+                cell.innerText = '💣';
+                showPop('哎呀不小心踩雷啦😣<br>没关系，我们再挑战一次！');
+                return;
+            }
+            if(mineMap[r][c]>0){
+                cell.innerText = mineMap[r][c];
+            }else{
+                for(let i=-1;i<=1;i++){
+                    for(let j=-1;j<=1;j++){
+                        if(i===0&&j===0) continue;
+                        let nr = r+i, nc = c+j;
+                        if(nr>=0&&nr<row&&nc>=0&&nc<col){
+                            openCell(nr,nc);
+                        }
+                    }
+                }
+            }
+            checkWin();
+        }
+
+        function setFlag(r,c){
+            if(openMap[r][c]) return;
+            flagMap[r][c] = !flagMap[r][c];
+            let idx = r*col + c;
+            let cell = mineBox.children[idx];
+            cell.innerText = flagMap[r][c] ? '🚩' : '';
+            checkWin();
+        }
+
+        function checkWin(){
+            let openCnt = 0;
+            for(let i=0;i<row;i++){
+                for(let j=0;j<col;j++){
+                    if(openMap[i][j]) openCnt++;
+                }
+            }
+            if(openCnt >= row*col - mineNum){
+                showPop('嘿嘿太棒啦🥳 挑战成功！<br>劳斯也太聪明太厉害了叭～');
+            }
+        }
+
+        document.addEventListener('contextmenu',e=>{
+            if(e.target.id==='mineBox'||e.target.classList.contains('cell')){
+                e.preventDefault();
+            }
+        });
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
